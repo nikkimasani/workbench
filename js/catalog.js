@@ -46,23 +46,24 @@ window.Catalog = (function () {
     return parts.join(', ');
   }
   function cover(c, w = 480, h = 300) {
-    const k = c.color, light = '#ffffff';
-    const id = c.id;
+    // Each picture shows the subject itself: a work inbox being answered, an app made by asking, a shop getting noticed.
+    const k = c.color, id = c.id, F = 'font-family="Source Sans 3, system-ui, sans-serif"';
+    const line = (x, y, l, o = 0.22, c2 = '#1d2422') => `<rect x="${x}" y="${y}" width="${l}" height="7" rx="3.5" fill="${c2}" fill-opacity="${o}"/>`;
     let art = '';
     if (id === 'ai-at-work') {
-      for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) {
-        const x = 250 + q * 40, y = 50 + r * 52, on = (r * 6 + q) % 7 === 3 || (r === 2 && q === 4);
-        art += `<circle cx="${x}" cy="${y}" r="15" fill="${on ? '#F2C230' : 'none'}" stroke="${light}" stroke-opacity="${on ? 0 : 0.45}" stroke-width="2"/>`;
-      }
-      art += `<path d="M40 230 C 120 230, 150 120, 230 120" stroke="${light}" stroke-opacity=".5" stroke-width="2" fill="none"/>`;
+      art = `<circle cx="408" cy="70" r="44" fill="#fff"/><circle cx="408" cy="70" r="34" fill="#7A4A2A"/><circle cx="408" cy="70" r="34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M448 58q26 2 24 18t-28 12" fill="none" stroke="#fff" stroke-width="9"/>
+        <g transform="rotate(-5 120 160)"><rect x="42" y="44" width="184" height="232" rx="8" fill="#fff"/><text x="62" y="82" ${F} font-size="21" font-weight="700" fill="#1d2422">Monday</text>${[112, 146, 180, 214].map((y, i) => `<rect x="62" y="${y}" width="18" height="18" rx="4" fill="${i < 3 ? '#145A4A' : 'none'}" stroke="#145A4A" stroke-width="2"/>${i < 3 ? `<path d="M66 ${y + 9}l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}${line(92, y + 6, [104, 82, 110, 74][i])}`).join('')}</g>
+        <rect x="210" y="132" width="230" height="136" rx="10" fill="#fff"/><path d="M210 142l115 58 115-58" fill="none" stroke="#1d2422" stroke-opacity=".28" stroke-width="3"/><rect x="236" y="212" width="178" height="38" rx="8" fill="#F2C230"/><text x="325" y="237" text-anchor="middle" ${F} font-size="18" font-weight="700" fill="#1d2422">Reply drafted</text>`;
     } else if (id === 'vibe-coding') {
-      art += `<rect x="230" y="40" width="210" height="150" rx="12" fill="none" stroke="${light}" stroke-opacity=".5" stroke-width="2"/><path d="M230 70h210" stroke="${light}" stroke-opacity=".5" stroke-width="2"/>`;
-      [0, 1, 2].forEach((i) => (art += `<circle cx="${248 + i * 14}" cy="55" r="4" fill="${light}" fill-opacity=".6"/>`));
-      [[260, 95, 120], [280, 115, 90], [280, 135, 130], [260, 155, 70]].forEach(([x, y, l], i) => (art += `<rect x="${x}" y="${y}" width="${l}" height="8" rx="4" fill="${i === 2 ? '#F2C230' : light}" fill-opacity="${i === 2 ? 1 : 0.55}"/>`));
-      art += `<path d="M70 120 l-26 26 l26 26 M150 120 l26 26 l-26 26" stroke="${light}" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      art = `<path d="M44 62h186a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H82l-24 20v-20H44a14 14 0 0 1-14-14V76a14 14 0 0 1 14-14z" fill="#fff"/><text x="50" y="97" ${F} font-size="19" font-weight="600" fill="#1d2422">Make me an app that</text><text x="50" y="122" ${F} font-size="19" font-weight="600" fill="#1d2422">splits the dinner bill</text>
+        <path d="M150 178c0 46 40 58 92 54" fill="none" stroke="#F2C230" stroke-width="5" stroke-linecap="round"/><path d="M230 220l16 12-13 14" fill="none" stroke="#F2C230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="276" y="22" width="156" height="300" rx="24" fill="#12161f"/><rect x="286" y="34" width="136" height="290" rx="15" fill="#fff"/><text x="302" y="68" ${F} font-size="17" font-weight="700" fill="#1d2422">Dinner</text><text x="302" y="112" ${F} font-size="34" font-weight="700" fill="#1d2422">$84.00</text>
+        ${[0, 1, 2, 3].map((i) => `<circle cx="${314 + i * 27}" cy="146" r="11" fill="${['#2B4C8C', '#A3452A', '#145A4A', '#C99A12'][i]}"/>`).join('')}<rect x="302" y="176" width="104" height="50" rx="10" fill="#EEF1F6"/><text x="354" y="208" text-anchor="middle" ${F} font-size="20" font-weight="700" fill="#1d2422">$21 each</text><rect x="302" y="240" width="104" height="36" rx="10" fill="#F2C230"/><text x="354" y="264" text-anchor="middle" ${F} font-size="16" font-weight="700" fill="#1d2422">Send</text>`;
     } else {
-      [60, 95, 80, 130, 115, 170].forEach((v, i) => (art += `<rect x="${250 + i * 32}" y="${220 - v}" width="20" height="${v}" rx="3" fill="${i === 5 ? '#F2C230' : light}" fill-opacity="${i === 5 ? 1 : 0.5}"/>`));
-      art += `<path d="M40 210 Q 120 90 200 150" stroke="${light}" stroke-opacity=".5" stroke-width="2" fill="none"/><circle cx="200" cy="150" r="6" fill="#F2C230"/>`;
+      art = `<rect x="34" y="96" width="250" height="204" fill="#fff"/><rect x="54" y="152" width="130" height="104" rx="4" fill="#DDE8E4"/><rect x="204" y="152" width="60" height="148" rx="4" fill="#145A4A"/><circle cx="216" cy="228" r="4" fill="#F2C230"/>
+        ${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${22 + i * 45.6} 84h45.6v34a22.8 22.8 0 0 1-45.6 0z" fill="${i % 2 ? '#fff' : '#F2C230'}" stroke="#1d2422" stroke-opacity=".12"/>`).join('')}<rect x="22" y="58" width="274" height="28" rx="4" fill="#1d2422"/>
+        <path d="M76 256v-34h34v34zM122 256v-48h26v48z" fill="#A3452A"/><circle cx="93" cy="212" r="10" fill="#5B8A5A"/><circle cx="135" cy="198" r="10" fill="#5B8A5A"/>
+        <g transform="rotate(5 380 150)"><rect x="312" y="66" width="140" height="176" rx="12" fill="#fff"/><rect x="324" y="78" width="116" height="88" rx="6" fill="#F2C230"/><text x="382" y="118" text-anchor="middle" ${F} font-size="21" font-weight="700" fill="#1d2422">Open</text><text x="382" y="142" text-anchor="middle" ${F} font-size="21" font-weight="700" fill="#1d2422">late Friday</text><path d="M338 188c-6-9-18-2-12 8l12 12 12-12c6-10-6-17-12-8z" fill="#A3452A"/><text x="360" y="204" ${F} font-size="18" font-weight="700" fill="#1d2422">248</text>${line(326, 222, 92)}</g>`;
     }
     return `<svg viewBox="0 0 480 300" width="${w}" height="${h}" role="img" aria-label="" preserveAspectRatio="xMidYMid slice"><rect width="480" height="300" fill="${k}"/>${art}</svg>`;
   }

@@ -193,12 +193,15 @@ window.App = (function () {
     };
     run();
   }
+  const workText = (id) => { try { return localStorage.getItem('wb.proj.' + id) || ''; } catch (e) { return ''; } };
   function vAssignment(body, it, c, complete) {
     const a = it.apply;
     body.innerHTML = `<div class="prose"><p class="lead">${md(a.why)}</p><h2>Instructions</h2><ol>${a.steps.map((s) => `<li>${md(s)}</li>`).join('')}</ol></div>
       ${a.prompt ? `<h3 class="ah">Starter prompt</h3><div class="code">${esc(a.prompt)}</div><div class="markrow left"><button class="btn ghost cp">Copy prompt</button><a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div>` : ''}
       <h3 class="ah">Submit when</h3><ul class="checks">${a.doneWhen.map((d, i) => `<li><label><input type="checkbox" data-d="${i}" ${Store.isDone(it.id) ? 'checked' : ''}> <span>${md(d)}</span></label></li>`).join('')}</ul>
+      <h3 class="ah">What you made</h3><p class="hint">Optional. Paste your result or a link to it, and it’s kept with your <a href="#/work">finished work</a>. It stays in this browser.</p><textarea class="sub-ta short" aria-label="What you made">${esc(workText(it.id))}</textarea>
       <div class="markrow"><button class="btn fin">${Store.isDone(it.id) ? 'Submitted' : 'Submit assignment'}</button></div>`;
+    body.querySelector('.sub-ta').oninput = (e) => { try { localStorage.setItem('wb.proj.' + it.id, e.target.value); } catch (x) {} };
     const cp = body.querySelector('.cp'); if (cp) cp.onclick = () => Activities.copy(a.prompt);
     body.querySelector('.fin').onclick = (e) => { if (![...body.querySelectorAll('[data-d]')].every((x) => x.checked)) return toast('Tick each item when it’s true'); complete(); e.currentTarget.textContent = 'Submitted'; };
   }
@@ -239,6 +242,21 @@ window.App = (function () {
     rs.onclick = () => { if (!armed) { armed = true; rs.textContent = 'Tap again to clear all progress'; setTimeout(() => { armed = false; rs.textContent = 'Start over'; }, 4000); return; } Store.reset(); toast('Progress cleared'); learning(); };
   }
 
+  /* ---------- finished work ---------- */
+  const workItems = () => C.map((c) => ({ c, all: c.items.filter((i) => i.type === 'assignment' || i.type === 'project') })).map((g) => ({ ...g, done: g.all.filter((i) => Store.isDone(i.id) || workText(i.id).trim()) }));
+  function linkify(t) { return esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`); }
+  function work() {
+    nav('learning');
+    const groups = workItems(), n = groups.reduce((t, g) => t + g.done.length, 0), next = groups.flatMap((g) => g.all.filter((i) => !g.done.includes(i)).map((i) => ({ i, c: g.c })))[0];
+    main.innerHTML = `<div class="wrap page"><a class="back noprint" href="#/learning">Back to my learning</a><h1 class="ph">Finished work</h1>
+      <p class="hint noprint">${n ? 'Everything you made for your assignments and projects, in one place.' : 'Assignments and projects show up here once you finish them.'}</p>
+      ${n ? '<div class="markrow left noprint"><button class="btn cpall">Copy it all</button><button class="btn ghost pr">Print or save as PDF</button></div>' : ''}
+      ${groups.filter((g) => g.done.length).map((g) => `<section class="wk"><h2 class="sec-h">${esc(g.c.title)}</h2><p class="hint">${g.done.length} of ${g.all.length} finished</p>${g.done.map((i) => { const t = workText(i.id).trim(); return `<article class="wki"><h3>${esc(i.title)}</h3><p class="hint">${Catalog.TYPE[i.type]}${Store.isDone(i.id) ? ', submitted' : ', draft'}</p>${t ? `<div class="wkt">${linkify(t)}</div>` : '<p class="hint noprint">Nothing pasted for this one yet.</p>'}<a class="noprint" href="#/learn/${g.c.id}/${encodeURIComponent(i.id)}">${t ? 'Edit' : 'Add what you made'}</a></article>`; }).join('')}</section>`).join('')}
+      ${next ? `<div class="empty noprint"><p>${n ? 'Next one to do' : 'Your first one'}: ${esc(next.i.title)}</p><a class="btn" href="#/learn/${next.c.id}/${encodeURIComponent(next.i.id)}">Open it</a></div>` : ''}</div>`;
+    const cp = main.querySelector('.cpall'); if (cp) cp.onclick = () => Activities.copy(groups.filter((g) => g.done.length).map((g) => g.c.title + '\n\n' + g.done.map((i) => i.title + '\n' + (workText(i.id).trim() || '(nothing pasted)')).join('\n\n')).join('\n\n\n'));
+    const pr = main.querySelector('.pr'); if (pr) pr.onclick = () => { try { window.print(); } catch (e) { toast('Printing is blocked here. Open Workbench in your browser to print.'); } };
+  }
+
   /* ---------- certificate ---------- */
   function cert(cid) {
     const c = Catalog.byId(cid); if (!c) return home();
@@ -276,6 +294,7 @@ window.App = (function () {
     else if (v === 'review') Features.review();
     else if (v === 'notes') Features.notesPage();
     else if (v === 'account') Features.account();
+    else if (v === 'work') work();
     else if (v === 'cert') cert(a);
     else if (h === 'courses') { home(); setTimeout(() => document.getElementById('courses')?.scrollIntoView(), 0); return; }
     else home();
@@ -288,7 +307,8 @@ window.App = (function () {
   }
   function learnTools() {
     const due = Store.due().length, notes = Store.notes().length, bms = Store.bookmarks().length;
-    return `<div class="tools"><a href="#/review"><b>${due ? due + ' to review' : 'Review'}</b><span>${due ? 'Quiz questions due today' : 'Spaced review of quiz questions'}</span></a><a href="#/notes"><b>My notes</b><span>${notes} note${notes === 1 ? '' : 's'} · ${bms} saved</span></a><a href="#/prompts"><b>Prompt library</b><span>${Features.promptCount()} ready-to-use prompts</span></a><a href="#/account"><b>${Sync.user() ? 'Synced' : 'Sync devices'}</b><span>${Sync.user() ? esc(Sync.user().email) : 'Sign in to sync progress'}</span></a></div>`;
+    const made = workItems().reduce((t, g) => t + g.done.length, 0);
+    return `<div class="tools"><a href="#/work"><b>Finished work</b><span>${made ? `${made} finished so far` : 'Your assignments and projects'}</span></a><a href="#/review"><b>${due ? due + ' to review' : 'Review'}</b><span>${due ? 'Quiz questions due today' : 'Spaced review of quiz questions'}</span></a><a href="#/notes"><b>My notes</b><span>${notes} note${notes === 1 ? '' : 's'} · ${bms} saved</span></a><a href="#/prompts"><b>Prompt library</b><span>${Features.promptCount()} ready-to-use prompts</span></a><a href="#/account"><b>${Sync.user() ? 'Synced' : 'Sync devices'}</b><span>${Sync.user() ? esc(Sync.user().email) : 'Sign in to sync progress'}</span></a></div>`;
   }
   Sync.subscribe(() => { updateNav(); const h = location.hash; if (/^#\/(account|learning)/.test(h)) route(); });
   window.addEventListener('hashchange', route);

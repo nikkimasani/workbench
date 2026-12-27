@@ -10,7 +10,7 @@ Static PWA, no build step, no back end. Plain HTML/CSS/JS. Clean academic course
 - js/player.js — slide video synced to narration audio in media/audio/<course>--<video>.mp3 with sentence timings in .json; captions + clickable transcript. Falls back to silent captions if audio is missing.
 - js/activities.js — practice types: choice, versus, sort, match, classify, spot, build, write
 - js/store.js — progress, notes, bookmarks and review deck in localStorage (key workbench.v2); merge() combines devices without losing work
-- js/app.js — hash router: #/, #/course/:id, #/learn/:course/:itemId, #/learning, #/cert/:id, #/listen/:course, #/prompts, #/review, #/notes, #/account
+- js/app.js — hash router: #/, #/course/:id, #/learn/:course/:itemId, #/learning, #/cert/:id, #/listen/:course, #/prompts, #/review, #/notes, #/work (finished assignments and projects), #/account
 - js/features.js — listen mode (audio playlist, lock-screen controls via Media Session, sleep timer), prompt library (collected from assignments, projects, reading templates), spaced review (quiz questions resurface at 1/3/7/16/35 days), notes (timestamped on videos, quotes on readings) and bookmarks, account page
 - js/sync.js — optional email sign-in (Supabase Auth, magic link) and progress sync to table public.wb_progress (one jsonb row per user, RLS: own row only) in the shared "Nikki's Ventures" Supabase project. Publishable key only; never put the service-role key here.
 

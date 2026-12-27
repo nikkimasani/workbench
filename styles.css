@@ -637,3 +637,13 @@ body[data-view="learn"] .acct-btn{margin-left:auto}
 .why-art,.why-art[class]{height:auto;aspect-ratio:2.4}
 .wa0{top:0}.wa1{top:15%}.wa2{top:29%}
 @media (max-width:640px){.why-art{height:auto}}
+
+/* finished work, and breathing room under the menu */
+.wrap.page{padding-top:36px}
+.back{display:inline-flex;align-items:center;min-height:44px}
+.tools{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.wk{margin-top:36px}.wki{border-top:1px solid var(--line);padding:18px 0}.wki h3{font-size:19px;margin:0}
+.wkt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:14px 16px;margin:10px 0;max-width:860px;line-height:1.55}
+.wki>a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+@media (max-width:760px){.wrap.page{padding-top:28px}.tools{grid-template-columns:1fr 1fr}.tools a:first-child{grid-column:1/-1}.hero-facts{gap:10px 20px}}
+@media print{.wkt{background:none;padding:0}}
